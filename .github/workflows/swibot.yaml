@@ -47,7 +47,7 @@ jobs:
             fi
 
             # Open an issue and capture the output
-            NEW_ISSUE_URL=$(gh issue create --repo "UNIS-Svalbard-Weather-Information/$REPO" \
+            NEW_ISSUE_URL=$(gh issue create --repo "svalbard-watch/$REPO" \
               --title "$ISSUE_TITLE" \
               --body "$ISSUE_BODY" \
               ${ASSIGNEE:+--assignee "$ASSIGNEE"})
