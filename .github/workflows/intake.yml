@@ -1,0 +1,39 @@
+name: Intake
+
+# Every issue opened here is handed to the team's tracker, which files it internally and
+# answers with a comment. This workflow only sends the issue number: the tracker reads the
+# issue itself, and its work and logs stay out of this public repository.
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  dispatch:
+    name: Hand the issue to the tracker
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get an App token for the tracker repository
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SWI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SWI_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: swi-maintenance
+          # A repository_dispatch needs contents write on the receiving repository.
+          permission-contents: write
+
+      - name: Send the issue number
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          OWNER: ${{ github.repository_owner }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$OWNER/swi-maintenance/dispatches" \
+            -f event_type=swi-intake -F "client_payload[issue]=$ISSUE" --silent
+          echo "Issue #$ISSUE handed to the tracker." >> "$GITHUB_STEP_SUMMARY"
